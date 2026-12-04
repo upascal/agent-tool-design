@@ -1,21 +1,37 @@
-# MCP tool design
+# Agentic tool design
 
-A practical guide to designing the tool surface of an [MCP](https://modelcontextprotocol.io) server so agents actually use it well: which tools to build, how to name and describe them, how to bound output, how to return errors a model can recover from, and how to evaluate the result.
+Versioned agent skills for building the tools agents use: MCP servers, command-line tools, and packages/libraries. Each skill is a `SKILL.md` you can read as a doc or install as an agent skill, and each is reviewed quarterly against primary sources.
 
-The guide is [`SKILL.md`](SKILL.md). Read it as a doc, or install it as an agent skill.
+| Skill | Use it when | Version |
+|---|---|---|
+| [`mcp-tool-design`](skills/mcp-tool-design/SKILL.md) | Building or reviewing the tools of an MCP server | see [CHANGELOG](skills/mcp-tool-design/CHANGELOG.md) |
+| [`cli-tool-design`](skills/cli-tool-design/SKILL.md) | Building a CLI that people and agents both use | see [CHANGELOG](skills/cli-tool-design/CHANGELOG.md) |
+| [`package-design`](skills/package-design/SKILL.md) | Building or publishing a library, SDK or package | see [CHANGELOG](skills/package-design/CHANGELOG.md) |
 
-## Use as a Claude Code skill
+## Install as Claude Code skills
 
 ```bash
-git clone https://github.com/upascal/mcp-tool-design ~/.claude/skills/mcp-tool-design
+git clone https://github.com/upascal/agentic-tool-design ~/src/agentic-tool-design
+mkdir -p ~/.claude/skills
+ln -s ~/src/agentic-tool-design/skills/* ~/.claude/skills/
 ```
 
-Claude loads it when you build or review MCP tools.
+Claude loads each skill when the task matches its description. Update with `git -C ~/src/agentic-tool-design pull`. To install one skill, link only its folder.
+
+## Versioning
+
+Each skill is versioned on its own, in `metadata.version` in its `SKILL.md`, with its own `CHANGELOG.md`:
+
+- **major**: restructure or removed advice
+- **minor**: new or changed advice
+- **patch**: wording, fixes, refreshed facts
+
+A `0.x` version means the skill has not yet been checked against sources. Releases are tagged `<skill>-vX.Y.Z` (for example `mcp-tool-design-v1.2.0`). `metadata.last_reviewed` is the date of the last quarterly review, whether or not it changed the skill.
+
+## Quarterly review
+
+A scheduled task runs on the first of January, April, July and October. It researches all three skills in parallel, writes its findings to `research/YYYY-QN.md`, and opens one pull request with the findings and any changes. The procedure, sources and claims checked are in [REVIEW.md](REVIEW.md).
 
 ## License
 
 MIT
-
-## Versioning
-
-See [CHANGELOG.md](CHANGELOG.md). The guide is reviewed quarterly against the MCP spec, SDK releases and host docs ([REVIEW.md](REVIEW.md)); changes land as pull requests and tagged releases. Update an installed copy with `git pull`.
