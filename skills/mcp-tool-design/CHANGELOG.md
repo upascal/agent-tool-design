@@ -1,6 +1,6 @@
-# Changelog
+# Changelog: mcp-tool-design
 
-Versioning: **major** = restructure or removed advice, **minor** = new or changed advice, **patch** = wording, fixes, refreshed facts. Each release is tagged `vX.Y.Z`. `last_reviewed` in `SKILL.md` is the date of the last review that produced a release.
+Versioning rules are in the repo [README](../../README.md#versioning). Releases after 1.1.0 are tagged `mcp-tool-design-vX.Y.Z`; earlier releases carry the repo-wide tags `v1.0.0` and `v1.1.0`.
 
 ## 1.1.0 — 2026-12-04
 
