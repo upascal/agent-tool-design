@@ -77,4 +77,4 @@ Then open **one** pull request from branch `review/YYYY-QN` that contains:
 - for each skill that changed: the edited `SKILL.md`, `metadata.version` bumped per the rules in the README, `metadata.last_reviewed` set to today, and a CHANGELOG entry
 - for each skill that did not change: `metadata.last_reviewed` set to today, no version bump
 
-The PR body has one section per skill listing each change with its source URL, or "No material changes", followed by the re-verified claims with ✓/✗. Do not merge it and do not create tags; tags are created when the PR is merged.
+The PR body has one section per skill listing each change with its source URL, or "No material changes", followed by the re-verified claims with ✓/✗. Do not merge it, and do not create tags or releases: when the PR merges, the release workflow tags each skill whose version changed (`<skill>/vX.Y.Z`) and publishes a GitHub release with its CHANGELOG entry as notes. So every version bump needs a CHANGELOG section headed `## X.Y.Z — YYYY-MM-DD`, or the release fails.

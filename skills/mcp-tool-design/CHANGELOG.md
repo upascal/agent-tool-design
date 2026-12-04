@@ -1,6 +1,6 @@
 # Changelog: mcp-tool-design
 
-Versioning rules are in the repo [README](../../README.md#versioning). Releases after 1.1.0 are tagged `mcp-tool-design-vX.Y.Z`; earlier releases carry the repo-wide tags `v1.0.0` and `v1.1.0`.
+Versioning rules are in the repo [README](../../README.md#versioning). Each version is a GitHub release tagged `mcp-tool-design/vX.Y.Z`. Versions 1.0.0 and 1.1.0 also carry the older repo-wide tags `v1.0.0` and `v1.1.0`.
 
 ## 1.1.0 — 2026-12-04
 

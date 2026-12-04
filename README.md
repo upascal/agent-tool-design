@@ -26,7 +26,17 @@ Each skill is versioned on its own, in `metadata.version` in its `SKILL.md`, wit
 - **minor**: new or changed advice
 - **patch**: wording, fixes, refreshed facts
 
-A `0.x` version means the skill has not yet been checked against sources. Releases are tagged `<skill>-vX.Y.Z` (for example `mcp-tool-design-v1.2.0`). `metadata.last_reviewed` is the date of the last quarterly review, whether or not it changed the skill.
+A `0.x` version means the skill has not yet been checked against sources. `metadata.last_reviewed` is the date of the last quarterly review, whether or not it changed the skill.
+
+## Releases
+
+Every skill version is a [GitHub release](https://github.com/upascal/agentic-tool-design/releases) tagged `<skill>/vX.Y.Z` (for example `cli-tool-design/v0.2.0`), with that version's CHANGELOG entry as its notes. `0.x` versions are marked as pre-releases. Releases are created automatically when a version bump merges to `main` ([workflow](.github/workflows/release-skills.yml)); nobody tags by hand.
+
+To pin a version instead of tracking `main`:
+
+```bash
+git -C ~/src/agentic-tool-design checkout cli-tool-design/v0.1.0
+```
 
 ## Quarterly review
 
