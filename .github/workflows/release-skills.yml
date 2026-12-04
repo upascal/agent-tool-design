@@ -56,9 +56,8 @@ jobs:
               echo "::error::$skill $version has no section in $changelog"
               exit 1
             fi
-            notes="$notes
-
-Install or update: see the [README](https://github.com/$GITHUB_REPOSITORY#install-as-claude-code-skills). This version's files: [\`skills/$skill/\`](https://github.com/$GITHUB_REPOSITORY/tree/$tag/skills/$skill)."
+            footer="Install or update: see the [README](https://github.com/$GITHUB_REPOSITORY#install-as-claude-code-skills). This version's files: [skills/$skill/](https://github.com/$GITHUB_REPOSITORY/tree/$tag/skills/$skill)."
+            notes=$(printf '%s\n\n%s\n' "$notes" "$footer")
 
             prerelease=()
             case "$version" in 0.*) prerelease=(--prerelease) ;; esac
