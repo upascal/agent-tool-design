@@ -15,3 +15,7 @@ Claude loads it when you build or review MCP tools.
 ## License
 
 MIT
+
+## Versioning
+
+See [CHANGELOG.md](CHANGELOG.md). The guide is reviewed monthly against the MCP spec, SDK releases and host docs ([REVIEW.md](REVIEW.md)); changes land as pull requests and tagged releases. Update an installed copy with `git pull`.

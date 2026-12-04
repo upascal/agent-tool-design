@@ -1,6 +1,9 @@
 ---
 name: mcp-tool-design
 description: Design the tool surface of an MCP server so agents use it well — choosing tools, naming, descriptions and schemas, bounded output, recoverable errors, annotations, server instructions, and evaluation. Use when building, reviewing, or refactoring MCP tools (especially with the TypeScript SDK).
+metadata:
+  version: 1.0.0
+  last_reviewed: 2026-12-04
 ---
 
 # MCP tool design
