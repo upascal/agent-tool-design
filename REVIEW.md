@@ -13,7 +13,7 @@ Used by the scheduled review agent (and by humans). Goal: keep `SKILL.md` accura
 
 ## 2. Claims to re-verify every time
 
-- `server.tool` is deprecated in favour of `server.registerTool` (TypeScript SDK)
+- TypeScript SDK: v2 (`@modelcontextprotocol/server`) is the stable line; `registerTool` takes `inputSchema` as `z.object(...)` (raw shapes deprecated); `server.tool` removed in v2, deprecated in v1; v1 support window
 - Tool name rules: ASCII letters, digits, `_`, `-`, `.`; 1–128 chars
 - The four annotations and their meanings/defaults
 - Host tool-result truncation (~25K tokens in Claude Code)

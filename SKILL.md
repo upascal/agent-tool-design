@@ -2,7 +2,7 @@
 name: mcp-tool-design
 description: Design the tool surface of an MCP server so agents use it well — choosing tools, naming, descriptions and schemas, bounded output, recoverable errors, annotations, server instructions, and evaluation. Use when building, reviewing, or refactoring MCP tools (especially with the TypeScript SDK).
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   last_reviewed: 2026-12-04
 ---
 
@@ -10,7 +10,7 @@ metadata:
 
 The tool surface decides how well an agent uses your MCP server. Design it like a prompt: a few workflow-shaped tools, descriptions that brief the model, bounded output, and errors that say how to recover.
 
-Examples use the TypeScript SDK (`@modelcontextprotocol/sdk`) and zod; the principles apply to any SDK.
+Examples use the TypeScript SDK v2 (`@modelcontextprotocol/server`) and zod v4; the principles apply to any SDK.
 
 ## 0. Should this be an MCP server at all?
 
@@ -18,12 +18,18 @@ If a well-known CLI already does the job for a developer working locally, a CLI 
 
 ## 1. Structure: keep tools transport-agnostic
 
-Register all tools behind one function and keep the entry point (stdio, HTTP, serverless handler) a thin shell. Use `server.registerTool` — `server.tool` is deprecated and can't carry a `title`.
+Register all tools behind one function and keep the entry point (stdio, HTTP, serverless handler) a thin shell. Use `server.registerTool` with `inputSchema` as a `z.object(...)` — passing a raw `{ field: z.string() }` shape is deprecated in v2.
 
 ```ts
 // src/tools.ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+
+const SearchAlertsInput = z.object({
+  query: z.string().describe("Place or keyword, short. Example: Austin TX flood"),
+  severity: z.enum(["minor", "moderate", "severe", "extreme"]).optional().describe("Only this severity"),
+  limit: z.number().int().min(1).max(50).default(10).describe("Max alerts to return"),
+});
 
 export function registerTools(server: McpServer, config: Config): void {
   server.registerTool(
@@ -32,11 +38,7 @@ export function registerTools(server: McpServer, config: Config): void {
       title: "Search weather alerts",
       description:
         "Search active weather alerts by place or keyword. Use for current alerts; for forecasts use get_forecast. Returns up to `limit` alerts (id, area, severity, headline) and a total count.",
-      inputSchema: {
-        query: z.string().describe("Place or keyword, short. Example: Austin TX flood"),
-        severity: z.enum(["minor", "moderate", "severe", "extreme"]).optional().describe("Only this severity"),
-        limit: z.number().int().min(1).max(50).default(10).describe("Max alerts to return"),
-      },
+      inputSchema: SearchAlertsInput,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ query, severity, limit }) => {
@@ -48,6 +50,8 @@ export function registerTools(server: McpServer, config: Config): void {
 ```
 
 Domain logic stays unit-testable (tests import the functions directly), and you can add or swap transports without touching tool code.
+
+**Still on v1 (`@modelcontextprotocol/sdk`)?** Import `McpServer` from `@modelcontextprotocol/sdk/server/mcp.js`; v1.32 also accepts `z.object(...)` schemas, so everything else here applies. Use `registerTool`, not the deprecated `server.tool` (removed in v2).
 
 ## 2. Scope: a few tools around real tasks
 
@@ -132,7 +136,7 @@ Optional pattern: a cheap `get_help` tool returning usage docs lets the model se
 Complex zod shapes passed to `registerTool()` can exceed TypeScript's type-instantiation depth ("Type instantiation is excessively deep and possibly infinite"). Avoid it:
 
 - Keep shapes **shallow** — objects of primitives, or arrays of small objects. Push complexity into the handler.
-- Type big shared shapes as an explicit `ZodRawShape` const instead of inlining.
+- Define big or shared schemas once as a named `z.object(...)` const outside the `registerTool()` call instead of inlining them.
 - If a single registration still trips, put a targeted `// @ts-expect-error` on that line — never a file-wide `// @ts-nocheck`.
 
 ## Review checklist
