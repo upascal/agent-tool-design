@@ -1,6 +1,6 @@
-# Monthly review procedure
+# Quarterly review procedure
 
-Used by the scheduled review agent (and by humans). Goal: keep `SKILL.md` accurate and current — **not** to change it every month. "No material changes" is a normal outcome.
+Used by the scheduled review agent (and by humans). Goal: keep `SKILL.md` accurate and current — **not** to change it every quarter. "No material changes" is a normal outcome.
 
 ## 1. Sources to check (changes since `last_reviewed` in SKILL.md)
 

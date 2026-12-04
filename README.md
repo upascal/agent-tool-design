@@ -18,4 +18,4 @@ MIT
 
 ## Versioning
 
-See [CHANGELOG.md](CHANGELOG.md). The guide is reviewed monthly against the MCP spec, SDK releases and host docs ([REVIEW.md](REVIEW.md)); changes land as pull requests and tagged releases. Update an installed copy with `git pull`.
+See [CHANGELOG.md](CHANGELOG.md). The guide is reviewed quarterly against the MCP spec, SDK releases and host docs ([REVIEW.md](REVIEW.md)); changes land as pull requests and tagged releases. Update an installed copy with `git pull`.
