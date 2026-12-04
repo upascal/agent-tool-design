@@ -1,98 +1,121 @@
 ---
 name: package-design
-description: Design and publish libraries and packages (npm, PyPI, and similar) that people and AI coding agents can use correctly — public API surface, naming, types, errors, docs agents can read, versioning, dependencies, testing, and secure publishing. Use when creating, reviewing, or refactoring a library or SDK, or preparing a release.
+description: Design and publish libraries and packages (npm, PyPI, and similar) that people and AI coding agents can use correctly — public API surface, naming, types, errors, docs agents can read, versioning, dependencies, CLI and MCP layers over the library, testing, and secure publishing. Use when creating, reviewing, or refactoring a library or SDK, adding a CLI to a library, or preparing a release.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   last_reviewed: 2026-12-04
 ---
 
 # Package design
 
-More and more of a library's callers are coding agents. They learn your API from types, docstrings, README examples and error messages, and they copy patterns they saw in training data, which may be from old versions. Design so the obvious call is the correct one, the types say what's allowed, and the docs an agent can find are current.
+More and more of a library's callers are coding agents. They learn your API from types, docstrings, docs and error messages, and they copy patterns from training data that may be from old versions, or invent functions and package names that don't exist. Design so the obvious call is the correct one, the types say what's allowed, errors tell the caller what to do next, and the docs an agent finds match the installed version.
 
-## 0. Should this be a package?
+## 0. Package, CLI, or MCP server?
 
 - A **package** fits reusable logic called from code: parsing, clients for an API, domain models, algorithms.
-- If the main users are agents performing tasks rather than programmers writing code, a CLI or MCP server on top of the package may be what they need. Keep the package the core and those as thin shells over it.
+- If agents mostly perform tasks rather than write code, add a **CLI** (for agents with a shell) or an **MCP server** (for hosts without a shell, or when credentials must stay out of the agent's context). Agent hosts now say to prefer an existing CLI and use MCP for systems without one.
+- Keep the library the core and the CLI and MCP server thin adapters over its public API:
+  - They call public library functions, never private ones, so every capability exists in code first.
+  - They share config, auth and option names (`timeout_ms=` in code, `--timeout-ms` in the CLI).
+  - One error hierarchy, mapped once per adapter: to exit codes and a JSON error under `--json` in the CLI, to `isError` results in MCP.
+- Don't expose one tool or subcommand per API endpoint. Group by task; for large APIs let the agent write code against the library instead.
+- CLI flags, output and exit-code conventions are in the `cli-tool-design` skill; MCP tool design is in `mcp-tool-design`.
 
 ## 1. Public API surface
 
-- Keep it small. Export only what callers need from one entry point (`index.ts`, `__init__.py`, with `__all__`). Everything else is private (`_internal/`, no export).
+- Keep it small. Export only what callers need from one entry point (`index.ts`; `__init__.py` with `__all__`). Everything else is private (`_internal/`, no export). In Python, re-exports count as public only when listed in `__all__` or imported as `import x as x`.
 - Design around tasks: `client.issues.create(...)` over a generic `request("POST", "/issues", ...)`. Keep a low-level escape hatch for the rest.
-- One obvious way to do each thing. Avoid aliases and overlapping functions; agents pick between them at random.
+- One obvious way to do each thing. Avoid aliases and overlapping functions; agents often pick the wrong one.
 - Required inputs are positional or required keyword arguments; options are keyword-only with safe defaults. Avoid boolean positional arguments (`fetch(url, True)`).
-- Make invalid states unrepresentable: enums or literal types over free strings, and builders or typed option objects over loose dicts.
+- Make invalid states unrepresentable: enums or literal types over free strings, typed option objects over loose dicts.
 - Side-effect free on import. No network, file writes, or global config at import time.
 
 ## 2. Names
 
 - Follow the language's conventions (camelCase in JS/TS, snake_case in Python) and the ecosystem's common verbs (`get`, `list`, `create`, `update`, `delete`).
 - Names say what they do and return: `list_open_issues()` over `issues()`. Units in names when they matter (`timeout_ms`).
-- The package name, import name and repo name match where the registry allows it. Check for typo-squats and confusable names before publishing.
+- Package name, import name, CLI name and repo name match where the registry allows. Agents hallucinate package names, and attackers register the invented ones ("slopsquatting"); a name that's easy to guess correctly is a defense. Check for typo-squats and confusable names before publishing.
 
 ## 3. Types are the primary docs
 
-- Ship types: TypeScript declarations, or Python type hints with a `py.typed` marker. Agents read signatures before docs.
+- Ship types: TypeScript declarations, or Python type hints with a `py.typed` marker (rules in the typing spec's "Distributing type information"; a partially typed package puts `partial` in `py.typed`).
 - Precise return types, no `any`/`Any` in public signatures. Use overloads or generics where the return type depends on an argument.
-- Document every public symbol with a docstring/TSDoc: what it does, parameters with units and formats, what it returns, what it raises, and one short example.
+- Document every public symbol (docstring/TSDoc): what it does, parameters with units and formats, what it returns, what it raises, and one short example.
 
 ## 4. Errors
 
-- Raise specific, documented error types from one base class (`MyLibError` > `NotFoundError`, `RateLimitError`), so callers can catch narrowly.
+- Raise specific, documented error types from one base class (`MyLibError` > `NotFoundError`, `RateLimitError`), so callers can catch narrowly. Error classes and codes are public API; say so in your versioning policy.
+- Give errors fields an agent can branch on without parsing prose: a stable `code`, the offending `param`, HTTP `status` and a request ID for network clients, and a `doc_url` for the fix.
 - Messages say what was wrong, the bad value, and the fix: `ValueError: since must be an ISO date like '2026-11-06' (got '11/6')`.
 - Validate inputs at the public boundary and fail fast, before any side effect.
-- Never swallow exceptions or return `None` for failure when the caller can't tell why. Attach the underlying cause (`raise ... from e`, `{ cause }`).
-- Retries and timeouts for network clients are on by default, bounded, and configurable.
+- Never swallow exceptions or return `None` for failure when the caller can't tell why. Chain the cause (`raise ... from e`; `new Error(msg, { cause })`).
+- Network clients:
+  - Finite timeout and about 2 retries by default, with jittered exponential backoff, all configurable.
+  - Retry only what is safe: connection errors, 408, 409, 429 and 5xx. Honor `Retry-After`. Never retry other 4xx or a request whose body or stream can't be replayed.
+  - For mutating calls, accept an idempotency key, and document that a connection error leaves the outcome unknown.
 
 ## 5. Docs agents can find and trust
 
 - The README opens with install, a working minimal example, and the two or three most common tasks, all copy-pasteable and tested.
-- Keep one canonical, current docs site. Consider publishing an `llms.txt` (and a full-text `llms-full.txt`) so agents can fetch the docs in one request.
-- Say clearly what changed in each major version and show the new form next to the old, because agents trained on old code will write the old form. A migration guide beats a changelog for that.
-- Ship a short skill or `AGENTS.md` section for non-obvious workflows and pitfalls.
+- Serve every docs page as Markdown (a `.md` URL and `Accept: text/markdown`). Publish an `llms.txt` index of those pages; an `llms-full.txt` only if the docs are small, since it's a platform convention, not part of the spec. Few `llms.txt` files get fetched, and coding agents are most of the readers they do get.
+- Ship version-matched Markdown docs inside the package (for example `dist/docs/` with an index), so an agent reads the docs for the version actually installed, offline.
+- Give agents a short `AGENTS.md` snippet (or a command that writes one into the user's project) pointing at those docs. Use a skill only for multi-step workflows such as setup or migrations, kept small and tested with an agent.
+- For each major version, show the new form next to the old, because agents trained on old code will write the old form. A migration guide, and a codemod where practical, beat a changelog for that.
 
 ## 6. Versioning and deprecation
 
-- Use semver. The public API is everything exported and documented, including error types and documented behavior.
-- Deprecate before removing: emit a runtime warning (`DeprecationWarning`, `console.warn` once) naming the replacement, keep it for at least one minor release, and remove in the next major.
+- Use semver and declare what the public API is: everything exported and documented, including error types and codes, and documented behavior.
+- Deprecate before removing, and make it visible to both tools and runtime:
+  - Python: `@warnings.deprecated("Use x(); removed in 3.0")` (3.13+, or `typing_extensions.deprecated`) so type checkers flag calls. `DeprecationWarning` is hidden by default outside `__main__`, so also document the change and tell users to run tests with `-W error::DeprecationWarning`.
+  - TS/JS: a `@deprecated` TSDoc tag (editor strikethrough, static only) plus a one-time runtime `console.warn` or `process.emitWarning`.
+  - The message names the replacement and the version that removes it.
+- Ship a deprecation in a minor release and remove it in a later major, after at least one minor release with the warning; longer for widely used APIs.
 - Keep a `CHANGELOG.md` with each release's added, changed, deprecated, removed and fixed items.
-- State the supported runtimes (Node, Python versions) and test against all of them.
+- Support only maintained runtimes and test against all of them. As of December 2026: Node.js 22, 24 and 26 (`"engines": { "node": ">=22.12" }`); Python 3.11–3.15 (`requires-python = ">=3.11"`, no upper bound). Node 20 and Python 3.10 are end-of-life.
 
 ## 7. Dependencies
 
 - Few and well-maintained. Every dependency is an install-time cost, a conflict risk and an attack surface.
 - Use wide-enough version ranges in libraries (pin in apps, not in libraries). Lockfiles are for your dev and CI, not for consumers.
-- Keep optional integrations behind extras (`pip install lib[pandas]`) or peer dependencies.
+- Keep optional integrations behind extras (`pip install lib[pandas]`) or peer dependencies, including CLI-only dependencies (`pip install lib[cli]`).
+- Don't need install scripts. Package managers increasingly block dependency lifecycle scripts and hold back brand-new releases by default (pnpm: build scripts off, 1-day minimum release age).
 
 ## 8. Packaging
 
-- JS/TS: ship ESM with an `exports` map and types; add CJS only if your users need it. Set `files` so only build output ships. Mark `sideEffects: false` when true.
-- Python: `pyproject.toml` with a standard build backend, a `src/` layout, wheels for every supported platform when there are native parts.
-- Check the built artifact, not the source tree: install the packed tarball or wheel into a clean environment and run the README example.
+- JS/TS: ship ESM with an `exports` map and types. ESM-only is fine now: `require(esm)` works unflagged on every supported Node line, as long as entry points avoid top-level `await`. Add CJS only for older runtimes or tools. Set `files` so only build output ships. Mark `sideEffects: false` when true.
+- Python: `pyproject.toml` with a standard build backend, a `src/` layout, license as an SPDX expression (`license = "MIT"` plus `license-files`, PEP 639) instead of `License ::` classifiers, and wheels for every supported platform when there are native parts.
+- A CLI in the same package:
+  - npm: a `bin` map with a `#!/usr/bin/env node` shebang. With several bins, name one after the package so `npx <pkg>` resolves.
+  - Python: `[project.scripts]` pointing to a `main()` that returns an int exit code. Name the command after the distribution so `uvx <pkg>` works; otherwise users need `uvx --from <pkg> <cmd>`.
+- Check the built artifact, not the source tree: install the packed tarball or wheel into a clean environment and run the README example and the CLI's `--help`.
 
 ## 9. Secure publishing
 
-- Publish from CI, not laptops, with short-lived credentials: npm trusted publishing with provenance, and PyPI trusted publishing (OIDC). No long-lived tokens in CI secrets where avoidable.
-- Turn on 2FA for every maintainer account. Protect the release branch and tag.
+- Publish from CI with short-lived OIDC credentials, never from laptops or with long-lived tokens:
+  - npm trusted publishing: GitHub Actions, GitLab.com or CircleCI cloud, on hosted runners, with npm ≥ 11.5.1 and Node ≥ 22.14 in the job. Provenance is generated automatically only for public packages built from public GitHub or GitLab repos. Then set the package to "Require 2FA and disallow tokens", and consider staged publishing (`npm stage publish`, each release approved with 2FA before it can be installed).
+  - PyPI trusted publishing: GitHub Actions, GitLab, Google Cloud, ActiveState (CircleCI in preview). Bind it to a protected deployment environment and publish attestations.
+- Turn on 2FA for every maintainer account, preferring passkeys or security keys over TOTP. Protect the release branch and tags.
 - Never ship secrets, test fixtures with real data, or `.env` files; review the packed file list in CI.
-- Don't run install scripts unless unavoidable.
 
 ## 10. Test like a caller
 
 - Tests import the package the way users do (from the public entry point, against the built artifact in CI).
 - Run the README and docs examples as tests so they can't rot.
 - Type-check the examples, and test the public types themselves (`tsd`, `expect-type`, `mypy`/`pyright` on a usage file).
-- Evaluate with an agent: give it realistic tasks and only your docs, and read the transcripts for invented functions, old-version patterns and misread errors. Fix the docs and names first.
+- Evaluate with an agent: give it realistic tasks, including APIs newer than the model's training data, and compare runs with and without each docs channel (bundled docs, `AGENTS.md`, skill, docs site). Read the transcripts for invented functions, old-version patterns, stale examples and misread errors. Fix the docs, names and error messages first, and rerun when models change.
 
 ## Review checklist
 
 - [ ] One entry point; only intended symbols exported; no import-time side effects
 - [ ] One obvious way per task; options keyword-only with safe defaults
-- [ ] Types shipped and precise; every public symbol documented with an example
-- [ ] Specific error classes; messages give the bad value and the fix
-- [ ] README example works from a clean install; docs current, `llms.txt` considered
-- [ ] Semver; deprecations warn and name the replacement; changelog updated
-- [ ] Few dependencies with library-appropriate ranges
-- [ ] Built artifact tested in a clean environment on every supported runtime
-- [ ] Published from CI with trusted publishing and provenance; no secrets in the package
+- [ ] Types shipped and precise (`py.typed`); every public symbol documented with an example
+- [ ] Specific error classes with `code`, request ID and `doc_url`; messages give the bad value and the fix
+- [ ] Safe retries and finite timeouts by default; idempotency keys for mutations
+- [ ] Docs served as Markdown; version-matched docs in the package; `AGENTS.md` snippet
+- [ ] CLI/MCP layers are thin adapters over the public API with one error mapping
+- [ ] Semver; deprecations visible to type checkers and at runtime, naming the replacement; changelog updated
+- [ ] Few dependencies, library-appropriate ranges, no install scripts
+- [ ] Supported runtimes current (Node 22+, Python 3.11+) and all tested
+- [ ] Built artifact tested in a clean environment
+- [ ] Published from CI with trusted publishing; tokens disallowed; no secrets in the package
 - [ ] Tested by an agent working from the docs alone
