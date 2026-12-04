@@ -1,0 +1,70 @@
+name: Release skills
+
+# On every push to main, tag and release each skill whose SKILL.md version
+# has no release yet. Tags look like <skill>/vX.Y.Z (e.g. cli-tool-design/v0.2.0).
+on:
+  push:
+    branches: [main]
+    paths: ["skills/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-skills
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag and release new skill versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for dir in skills/*/; do
+            skill=$(basename "$dir")
+            skill_md="$dir/SKILL.md"
+            changelog="$dir/CHANGELOG.md"
+            [ -f "$skill_md" ] || continue
+
+            # metadata.version from the YAML frontmatter
+            version=$(awk '/^---$/{n++; next} n==1 && /^[[:space:]]+version:/{print $2; exit}' "$skill_md")
+            if [ -z "$version" ]; then
+              echo "::warning::$skill has no metadata.version; skipping"
+              continue
+            fi
+            tag="$skill/v$version"
+
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "$tag already exists"
+              continue
+            fi
+
+            # Release notes: this version's section of the skill's CHANGELOG
+            notes=$(awk -v v="$version" '
+              $0 ~ "^## " v "([^0-9.]|$)" {on=1; next}
+              on && /^## / {exit}
+              on {print}' "$changelog" 2>/dev/null || true)
+            if [ -z "$(echo "$notes" | tr -d '[:space:]')" ]; then
+              echo "::error::$skill $version has no section in $changelog"
+              exit 1
+            fi
+            notes="$notes
+
+Install or update: see the [README](https://github.com/$GITHUB_REPOSITORY#install-as-claude-code-skills). This version's files: [\`skills/$skill/\`](https://github.com/$GITHUB_REPOSITORY/tree/$tag/skills/$skill)."
+
+            prerelease=()
+            case "$version" in 0.*) prerelease=(--prerelease) ;; esac
+
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+            gh release create "$tag" --title "$skill $version" --notes "$notes" --latest=false "${prerelease[@]}"
+            echo "Released $tag"
+          done
