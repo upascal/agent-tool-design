@@ -18,7 +18,9 @@ Prefer primary sources (specs, release notes, official docs, source code, mainta
 
 Change a skill only if a cited source shows it is wrong, outdated, or missing something practitioners now broadly need. Prefer editing existing sections over adding new ones; keep each `SKILL.md` compact and put detail in its `references/`.
 
-Do not add specific CVE identifiers, benchmark figures, or minimum version numbers unless verified against the primary source (NVD, the paper, the release notes). State the lesson instead. A skill still at `0.x` should be brought to `1.0.0` once every claim in it has been checked against a source.
+Do not add specific CVE identifiers, benchmark figures, or minimum version numbers unless verified against the primary source (NVD, the paper, the release notes). State the lesson instead.
+
+A skill still at `0.x` should be brought to `1.0.0` once every claim in it has been checked against a source.
 
 ## 3. Sources and claims, per skill
 
