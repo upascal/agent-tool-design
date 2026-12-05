@@ -2,6 +2,31 @@
 
 Versioning rules are in the repo [README](../../README.md#versioning). Each version is a GitHub release tagged `mcp-tool-design/vX.Y.Z`. Versions 1.0.0 and 1.1.0 also carry the older repo-wide tags `v1.0.0` and `v1.1.0`.
 
+## 2.0.0 — 2026-12-04
+
+Restructure: `SKILL.md` is now a short core (decision table, workflow, 20 rules in four tiers, checklist, anti-patterns) and the detail lives in `references/`. All 1.1.0 advice is kept unless listed under "Changed".
+
+Added
+- Typed output: data tools declare `outputSchema` and return conforming `structuredContent` plus a compact text summary, for hosts that run code against tools.
+- Per-role tool lists: filter at list time, mark filtered lists private with a short lifetime, and always re-check on the call.
+- Step-up authorization at the HTTP layer; token audience and issuer validation; no server state shared across callers.
+- Gating consequential writes (draft-then-publish or scratch space); a confirmation prompt is not an authorization control.
+- Proving read-only at the database or OS layer, with a Postgres role checklist.
+- Handling untrusted third-party text in results.
+- Stateless-spec guidance: owner-bound handles with lifetimes, Tasks for long jobs, deterministic list order, deprecated features, a watch list.
+- Large catalogs (host tool search, search-and-execute meta-tools) and consolidation limits.
+- Shipping a skill with the server.
+- Evaluation: transcript-reading table and checks to automate.
+
+Changed
+- Tool count: "under ~20" is now "10–15 or fewer per server", framed as model- and host-dependent, not a universal cliff.
+- Descriptions: put constraints in the schema and avoid worked example calls; example *values* for formatted parameters stay.
+- Annotations: a wrong hint is treated as a correctness bug, since hosts use hints to parallelize and retry.
+- Output: target under ~10K tokens; host limits moved to a dated table.
+- Section 0 expanded into an MCP / CLI / skill decision table that points to the companion `cli-tool-design` skill.
+
+Sources: MCP specification 2026-07-28 and changelog (modelcontextprotocol.io); MCP blog and working-group pages; Anthropic "Skills over MCP, Tasks and more" (2026-11-24); Claude Code MCP docs; OpenAI MCP server docs; arXiv 2602.14878, 2606.30317, 2602.00933. Several items came from secondary sources and are listed in the repo REVIEW.md for confirmation.
+
 ## 1.1.0 — 2026-12-04
 
 - Examples moved to TypeScript SDK v2 (`@modelcontextprotocol/server`, stable since 2026-07-27) and zod v4; `inputSchema` is now a `z.object(...)`, since raw shapes are deprecated in v2. Source: https://github.com/modelcontextprotocol/typescript-sdk (and `@modelcontextprotocol/server@2.4.0` type declarations).
