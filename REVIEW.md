@@ -1,10 +1,10 @@
 # Quarterly review procedure
 
-Used by the scheduled quarterly review (and by humans). One review covers all three skills and produces at most one pull request. Goal: keep each `SKILL.md` accurate and current, **not** to change it every quarter. "No material changes" is a normal outcome for any skill.
+Used by the scheduled quarterly review (and by humans). One review covers all skills and produces at most one pull request. Goal: keep each `SKILL.md` accurate and current, **not** to change it every quarter. "No material changes" is a normal outcome for any skill.
 
 ## 1. Research
 
-For each skill, research what changed since its `metadata.last_reviewed`, using the sources in section 3. Research the three skills in parallel, one research agent per skill, each returning:
+For each skill, research what changed since its `metadata.last_reviewed`, using the sources in section 3. Research the skills in parallel, one research agent per skill, each returning:
 
 - what changed in its sources since `last_reviewed`, with primary-source URLs and dates
 - each claim in its "re-verify" list marked ✓ or ✗, with the source that settles it
@@ -68,9 +68,25 @@ Re-verify:
 - `llms.txt` / `llms-full.txt` convention status
 - Supported runtime guidance (current Node LTS lines, supported Python versions)
 
+### repo-maintenance
+
+Sources:
+- OpenAI, Anthropic (Claude Code docs: best practices, memory, hooks, large codebases, Code Review, Approvals) and GitHub/Copilot docs on context files, review and approval
+- agents.md and Agentic AI Foundation guidance on AGENTS.md
+- martinfowler.com (harness engineering, sensors for coding agents) and other primary practitioner write-ups
+- Architecture-enforcement tools: import-linter, Tach, dependency-cruiser, Nx module boundaries, ArchUnit
+- Empirical studies on context files, agent code quality over time, AI code review accuracy and correlated model errors (arXiv, MSR, ICSE/FSE, ICML); DORA reports
+
+Re-verify:
+- Context-file length guidance (Claude Code under 200 lines) and that Claude Code ignores AGENTS.md when CLAUDE.md exists
+- Stop-hook exit-code 2 behavior; Code Review reads REVIEW.md from the base branch
+- import-linter `broken_contract_guidance` and contract types; Tach and Nx boundary features
+- Evidence status: context files and task success (Gloaguen et al.), drift after tool adoption (He et al.), correlated errors (Kim et al.), review accuracy vs diff size
+- Whether any vendor now publishes a risk-tier framework or a recommended reviewer count
+
 ## 4. Output
 
-Write the research findings for all three skills to `research/YYYY-QN.md` (sources checked with URLs, claims with ✓/✗, decisions). This file is committed every quarter, even if no skill changes, so the evidence is kept.
+Write the research findings for all skills to `research/YYYY-QN.md` (sources checked with URLs, claims with ✓/✗, decisions). This file is committed every quarter, even if no skill changes, so the evidence is kept.
 
 Then open **one** pull request from branch `review/YYYY-QN` that contains:
 - the research file
