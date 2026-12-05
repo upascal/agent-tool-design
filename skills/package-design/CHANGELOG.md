@@ -13,7 +13,7 @@ First source check (findings in [research/2026-Q4.md](../../research/2026-Q4.md)
 - Added: current runtime floors (Node 22.12+, Python 3.11+) (§6).
 - Changed: npm trusted publishing details (providers, version requirements, provenance limits, "disallow tokens", staged publishing); PyPI providers and attestations; passkeys over TOTP (§9).
 - Added: ESM-only is viable via `require(esm)`; PEP 639 license metadata; consumer-side install-script and release-age controls; slopsquatting risk (§2, §7, §8).
-- Added: public API changes are a high-risk review tier; a person approves every publish; when to split into several packages; pointer to the new `repo-maintenance` skill (§0, §6, §9).
+- Added: public API changes are a high-risk review tier; a person approves every publish; when to split into several packages versus one package with a CLI extra, with dependencies always pointing CLI/MCP → library; pointer to the new `repo-maintenance` skill (§0, §6, §9).
 - Changed: review checklist updated to match.
 
 ## 0.1.0 — 2026-12-04

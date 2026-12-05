@@ -19,7 +19,7 @@ More and more of a library's callers are coding agents. They learn your API from
   - They share config, auth and option names (`timeout_ms=` in code, `--timeout-ms` in the CLI).
   - One error hierarchy, mapped once per adapter: to exit codes and a JSON error under `--json` in the CLI, to `isError` results in MCP.
 - Don't expose one tool or subcommand per API endpoint. Group by task; for large APIs let the agent write code against the library instead.
-- Split into separate packages only when parts need different dependencies, release cadences or owners; otherwise one package with extras. In a repo agents maintain, each package is also a context boundary (its own `AGENTS.md`, rules and owners).
+- Split into separate packages (core, CLI, plugins) only when the parts need different dependencies, release cadences or owners. Otherwise ship one package and make the CLI an optional extra (`pip install pkg[cli]`, as `httpx[cli]` does) so library users don't pull in CLI dependencies. Either way, dependencies point from the CLI or MCP layer to the library, never the reverse. In a repo agents maintain, each package is also a context boundary (its own `AGENTS.md`, rules and owners).
 - CLI flags, output and exit-code conventions are in the `cli-tool-design` skill; MCP tool design is in `mcp-tool-design`; keeping the repo's structure intact over time is in `repo-maintenance`.
 
 ## 1. Public API surface
