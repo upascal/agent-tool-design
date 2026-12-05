@@ -19,7 +19,8 @@ More and more of a library's callers are coding agents. They learn your API from
   - They share config, auth and option names (`timeout_ms=` in code, `--timeout-ms` in the CLI).
   - One error hierarchy, mapped once per adapter: to exit codes and a JSON error under `--json` in the CLI, to `isError` results in MCP.
 - Don't expose one tool or subcommand per API endpoint. Group by task; for large APIs let the agent write code against the library instead.
-- CLI flags, output and exit-code conventions are in the `cli-tool-design` skill; MCP tool design is in `mcp-tool-design`.
+- Split into separate packages only when parts need different dependencies, release cadences or owners; otherwise one package with extras. In a repo agents maintain, each package is also a context boundary (its own `AGENTS.md`, rules and owners).
+- CLI flags, output and exit-code conventions are in the `cli-tool-design` skill; MCP tool design is in `mcp-tool-design`; keeping the repo's structure intact over time is in `repo-maintenance`.
 
 ## 1. Public API surface
 
@@ -70,6 +71,7 @@ More and more of a library's callers are coding agents. They learn your API from
   - TS/JS: a `@deprecated` TSDoc tag (editor strikethrough, static only) plus a one-time runtime `console.warn` or `process.emitWarning`.
   - The message names the replacement and the version that removes it.
 - Ship a deprecation in a minor release and remove it in a later major, after at least one minor release with the warning; longer for widely used APIs.
+- Treat changes to the public API (exports, types, error classes and codes) as high-risk: they get the stricter review tier in `repo-maintenance`, not the routine one.
 - Keep a `CHANGELOG.md` with each release's added, changed, deprecated, removed and fixed items.
 - Support only maintained runtimes and test against all of them. As of December 2026: Node.js 22, 24 and 26 (`"engines": { "node": ">=22.12" }`); Python 3.11–3.15 (`requires-python = ">=3.11"`, no upper bound). Node 20 and Python 3.10 are end-of-life.
 
@@ -94,6 +96,7 @@ More and more of a library's callers are coding agents. They learn your API from
 - Publish from CI with short-lived OIDC credentials, never from laptops or with long-lived tokens:
   - npm trusted publishing: GitHub Actions, GitLab.com or CircleCI cloud, on hosted runners, with npm ≥ 11.5.1 and Node ≥ 22.14 in the job. Provenance is generated automatically only for public packages built from public GitHub or GitLab repos. Then set the package to "Require 2FA and disallow tokens", and consider staged publishing (`npm stage publish`, each release approved with 2FA before it can be installed).
   - PyPI trusted publishing: GitHub Actions, GitLab, Google Cloud, ActiveState (CircleCI in preview). Bind it to a protected deployment environment and publish attestations.
+- A published release can't be taken back once installed, so a person approves every publish (staged publishing on npm, a protected deployment environment on PyPI). Agents can prepare releases, not ship them.
 - Turn on 2FA for every maintainer account, preferring passkeys or security keys over TOTP. Protect the release branch and tags.
 - Never ship secrets, test fixtures with real data, or `.env` files; review the packed file list in CI.
 
