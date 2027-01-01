@@ -35,8 +35,10 @@ context; give it functions it can compose.
 
 ## How many tools
 
-- **10-15 or fewer per server is safe for every model.** Smaller and older models
-  lose accuracy measurably past that range.
+- **Aim for 10-15 or fewer per server.** This is a design budget, not a measured
+  cliff. Vendor guidance counts every tool the model can see, across servers:
+  OpenAI suggests fewer than 20 at the start of a turn, and Anthropic reports worse
+  selection past 30-50.
 - **Frontier models behind a host's tool search stay accurate on very large
   catalogs.** There the cost is tokens and latency, not wrong picks. Do not treat
   any specific number as a universal accuracy cliff.
@@ -52,8 +54,8 @@ Merge tools that differ only by target or operation behind a constrained
 parameter:
 
 ```
-# Instead of create_list, get_list, update_list, delete_list
-lists(action: "create" | "get" | "update" | "delete", ...)
+# Instead of search_issues, search_pull_requests, search_discussions
+search(type: "issue" | "pull_request" | "discussion", query, ...)
 
 # Instead of notify_user, notify_channel
 notify(target_type: "user" | "channel", ...)
@@ -63,8 +65,8 @@ Limits of this pattern:
 
 - Do not merge operations with different risk into one tool. Annotations are per
   tool: a tool that both reads and deletes must be annotated as destructive, and
-  hosts will treat every call to it that way. Keep reads and destructive writes in
-  separate tools.
+  hosts will treat every call to it that way. Keep reads and writes in separate
+  tools; Claude's connector directory rejects catch-all tools that mix them.
 - Do not merge until the input schema becomes a union the model has to puzzle
   out. If the parameters for each action barely overlap, they are separate tools.
 
@@ -90,9 +92,10 @@ depends entirely on description quality.
 
 ## Designing for code-writing hosts
 
-Major hosts increasingly have the model write a short program that calls tools in
-a sandbox, so only the final result enters context. This changes what a good tool
-looks like:
+Some hosts can have the model write a short program that calls tools, so only the
+final result enters context. It is often opt-in (experimental and off by default in
+Claude Code as of January 2027), so design for direct calls too. It changes what a
+good tool looks like:
 
 - **Declare `outputSchema` and return `structuredContent`.** Hosts generate typed
   function stubs from these; without them the model has to parse text.
@@ -173,6 +176,8 @@ server.
 
 - Anthropic, "Writing effective tools for agents" (2025)
 - Anthropic, "Skills over MCP, Tasks and more" (Nov 2026)
-- MCP Progressive Disclosure Working Group and its evaluations (2026)
+- MCP Progressive Disclosure Working Group charter (2026)
 - Philipp Schmid, MCP design posts (2026)
-- arXiv 2602.14878 (tool description defects), arXiv 2606.30317 (tool count), arXiv 2602.00933 (MCP-Atlas)
+- Anthropic tool search docs and OpenAI function calling guide (tool counts)
+- Claude connector directory review criteria (separate read and write tools)
+- arXiv 2602.14878 (tool description defects), arXiv 2602.00933 (MCP-Atlas)

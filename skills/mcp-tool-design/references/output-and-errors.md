@@ -40,7 +40,9 @@ code-execution runtimes take `structuredContent`. The spec's handling of the two
 is acknowledged as unsettled. Until it settles:
 
 - Return **both**: conforming `structuredContent`, and a compact text `content`
-  (counts, the first rows, the next cursor).
+  (counts, the first rows, the next cursor). The spec suggests the full serialized
+  JSON as text, for older clients; do that when the result is small. Never leave
+  `content` empty: some hosts show the model nothing else.
 - Neither may contain a fact the other audience needs and lacks.
 - They must never disagree.
 - Keep the schema stable across calls. Additive changes only.
@@ -61,23 +63,24 @@ is acknowledged as unsettled. Until it settles:
 
 ## Formats
 
-- Tabular data in text content: CSV or TSV with a header row uses roughly 30%
-  fewer tokens than the same rows as JSON.
+- Tabular data in text content: prefer TSV with a header row. It avoids JSON's
+  repeated keys and most of CSV's quoting, so it costs fewer tokens.
 - Do not pretty-print large JSON; indentation is paid for in tokens.
 - Keep field order stable.
 
 ## Host limits
 
 Hosts handle oversized results differently, and the behavior changes. Do not rely
-on any of it; these are here so the numbers are not a surprise. As of December
-2026, per Claude Code's documentation:
+on any of it; these are here so the numbers are not a surprise. As of January
+2027, per Claude Code's documentation:
 
 | Behavior | Value |
 |---|---|
 | Warning threshold for a tool result | 10,000 tokens |
 | Default maximum (`MAX_MCP_OUTPUT_TOKENS`) | 25,000 tokens |
-| Over the maximum | Saved to a file the agent can read in parts, not truncated |
-| Up-front description and instructions length | Cut at about 4,096 characters |
+| Over the maximum, or a text result over 50,000 characters | Saved to a file the agent can read in parts, not truncated |
+| Server instructions, and descriptions of tools loaded up front | Cut at 4,096 characters |
+| Descriptions of tools loaded through tool search | Cut at 16,384 characters; search reads only the first 4,096 |
 
 Other hosts truncate, reject, or summarize. A result that fits comfortably is the
 only portable design.
@@ -146,5 +149,6 @@ is harmless and the hint can honestly be true.
 - MCP specification 2026-07-28: tools, structured content, annotations
 - Claude Code documentation: MCP output limits
 - OpenAI developer documentation: MCP server annotation requirements
+- pgEdge, "Lessons Learned Writing an MCP Server for PostgreSQL" (TSV vs JSON)
 - OpenRouter, "MCP vs CLI vs Skills: What Each Costs in Context" (Nov 2026)
 - Anthropic, "Writing effective tools for agents" (2025)

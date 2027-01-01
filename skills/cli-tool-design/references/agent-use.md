@@ -84,12 +84,12 @@ An agent cannot answer a prompt. A hidden prompt hangs until the harness times o
 
 ## Input: flags versus JSON payloads
 
-A popular piece of 2026 advice was to replace flags with a single JSON payload
-because "agents prefer structured input." A controlled test found the opposite:
-across five models, flag-based input was correct every time for every model,
-while JSON-payload input failed for smaller models and cost several times more.
-Most failures came from shell quoting, and the gap was far larger on PowerShell
-than on Bash.
+A popular piece of 2026 advice was to take raw JSON payloads instead of bespoke
+flags, because agents prefer nested JSON. A small controlled test found the opposite:
+across five models, flag-based input was correct every time, while JSON-payload input
+failed in some runs for the two smaller models and cost several times more for all
+five. Most failures came from shell quoting. In the one model tested on both shells,
+the cost gap was far larger on PowerShell than on Bash.
 
 **So:**
 - **Typed flags are the primary interface.** They constrain the input space, which
@@ -115,8 +115,10 @@ CLIs now have one.
 Reachable by env var so a harness sets it once. It changes defaults; it never
 changes the schema or the meaning of any output.
 
-It is acceptable to let known harness or CI variables (`CI=true` and similar)
-adjust presentation defaults such as color and prompts. Do not let them change data.
+It is acceptable to let known harness or CI variables (`CI`, `AI_AGENT`, `CLAUDECODE`
+and similar) adjust presentation defaults such as color and prompts, or tighten
+confirmations. Do not let them change data. No agent variable is standard yet: check
+`AI_AGENT` first, as `gh` does, then tool-specific ones.
 
 ## Introspection for large CLIs
 
@@ -136,10 +138,10 @@ without loading everything. Human-era CLIs do the same thing by grouping command
 ## Pipes and composability
 
 The real advantage of a CLI over a tool protocol: the caller can filter output
-*before* reading it. Agents use this constantly. Practitioner transcript analyses
-suggest well over half of agent shell calls involve a pipe - and that a lot of it
-is defensive truncation of output the CLI should never have printed, sometimes
-losing the part that mattered.
+*before* reading it. Agents use this constantly. In one large transcript
+analysis about half of agent shell commands used a pipe. Some of that is defensive
+truncation of output the CLI should never have printed, sometimes losing the part
+that mattered.
 
 **Preserve composability:**
 
@@ -163,7 +165,7 @@ pipes in the first place.
 
 ## Shipping a skill with the CLI
 
-A skill is the cheapest layer: a few dozen tokens until it is activated. Use it for
+A skill is the cheapest layer: about 100 tokens until it is activated. Use it for
 what `--help` cannot express.
 
 Good content for a CLI's companion skill:
@@ -197,10 +199,11 @@ use for what - models tend to fall back to one and ignore the other.
 Be honest about this when making design arguments.
 
 - **"CLI is 10-30x cheaper than MCP" is true for naive MCP servers** that load
-  dozens of tool schemas upfront. Against well-designed servers with tool search
-  or code execution, the gap narrows sharply. The most careful 2026 comparison
-  concluded a CLI is not a better interface by default, and that the difference
-  matters less for the newest models.
+  dozens of tool schemas upfront. Fewer tools and capped results close most of
+  the gap. Tool search alone helps less: it shrinks schemas, not results, and raised
+  total cost on some models. A controlled 2026 comparison concluded a CLI is not a
+  better interface by default, and that the difference matters less for the newest
+  models.
 - **Scaffolding matters more than interface.** How the harness manages context
   swamped the CLI-versus-MCP difference in at least one study.
 - **Most agent-CLI evidence is thin**: a handful of controlled experiments, each
@@ -218,6 +221,8 @@ which harness or model calls it.
 - Justin Poehnelt, "You Need to Rewrite Your CLI for AI Agents" (Mar 2026)
 - Waldek Mastykarz, "Don't rewrite your CLI for agents" (Microsoft, Jul 2026)
 - Scale Labs, "MCP vs CLI" (Jul 2026)
+- Alier Forment et al., "The Scaffolding Matters More Than the Interface" (arXiv 2608.08654, Aug 2026)
+- OpenRouter, "MCP vs CLI vs Skills: What Each Costs in Context" (Nov 2026)
 - Rok Garbas, "AI agents are your new users" (Feb 2026)
 - Armin Ronacher, "Tools: Code Is All You Need" (2025)
 - Agent Skills specification - agentskills.io

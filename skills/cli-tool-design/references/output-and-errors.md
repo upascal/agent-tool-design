@@ -35,9 +35,9 @@ traceback.
 |---|---|
 | 0 | Success, including "nothing to do" for an idempotent operation |
 | 1 | General runtime failure |
-| 2 | Usage error: bad flag, missing argument |
+| 2 | Usage error: bad flag, missing argument. Common, not universal (`gh` exits 1 for a bad flag and 2 when cancelled), so document yours |
 | 3-63 or 79-113 | Your documented application-specific codes |
-| 64-78 | BSD `sysexits.h` range, if you want shared semantics: 64 usage, 65 bad data, 66 no input, 69 unavailable, 70 internal error, 75 temporary failure, 77 no permission, 78 bad config |
+| 64-78 | BSD `sysexits.h` range (legacy: FreeBSD now discourages new use), if you want shared semantics: 64 usage, 65 bad data, 66 no input, 69 unavailable, 70 internal error, 75 temporary failure, 77 no permission, 78 bad config |
 | 124 | Timed out (matches GNU `timeout`) |
 | 126, 127 | Reserved by the shell: not executable, not found. Never emit these. |
 | 130 | Interrupted by Ctrl-C (128 + signal number) |

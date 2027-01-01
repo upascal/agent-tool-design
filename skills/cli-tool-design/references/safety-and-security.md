@@ -52,6 +52,10 @@ time. A single blanket bypass therefore protects nothing.
 | Destructive | In a terminal, prompt. Without one, require `--yes` and refuse (never hang) if it is missing. |
 | Catastrophic, irreversible | Require a typed value that `--yes` does not satisfy: `--confirm=<resource-name>` |
 
+**Consider refusing `--yes` from a detected agent** on destructive commands. Vercel's
+CLI does: the agent gets a `confirmation_required` error with a preview of the effects
+and the exact command to run once the user approves, which names the target.
+
 **Keep `--force` and `--yes` separate.** `--yes` answers "are you sure?". `--force`
 overrides a safety *check* ("branch not merged", "resource in use"). An agent
 passing `--yes` out of habit should not also disable checks.
@@ -92,8 +96,9 @@ For CLI authors this means:
 - Put such capability behind a separately named command, or document it
   prominently as unsafe, so an allowlist can exclude it.
 - Honor `--` so a value starting with `-` cannot be read as a flag.
-- Keep read verbs and write verbs clearly distinct, so a rule like "allow
-  `mytool get*`" is actually safe.
+- Keep read verbs and write verbs clearly distinct, and put the verb before any
+  flags, so a rule like "allow `mytool get *`" means something. Hosts warn that such
+  rules are a convenience, not a security boundary.
 
 **Hardening against hallucinated input**
 - Reject control characters.
@@ -136,9 +141,11 @@ have come from an attacker's text. Reduce what a misdirected call can do:
   processes and saved in shell history.
 - Accept secrets by `--token-file`, by stdin (`--token-stdin`), by env var for
   headless use, or from the OS keychain.
-- Env vars are inherited by child processes; prefer short-lived, narrowly scoped
-  tokens for automation.
-- Redact secrets in all output, including `--debug`.
+- Env vars are inherited by child processes and can end up in logs. clig.dev says not
+  to read secrets from them at all; `gh` and others accept them for headless use. If
+  you do, prefer short-lived, narrowly scoped tokens, and offer a file or stdin too.
+- Redact secrets in all output, including `--debug` and suggested next commands. A
+  hint that echoes the caller's own flags can copy a token into the transcript.
 - Headless auth must exist. Browser-only login locks out every non-interactive
   caller.
 
@@ -148,7 +155,9 @@ Agent harnesses increasingly run commands in a filesystem- and network-restricte
 sandbox. A CLI that fits cleanly inside one gets used; one that does not gets
 run with the sandbox off.
 
-- Write only to XDG directories, the working directory, and temp.
+- Write only to XDG directories, the working directory, and temp. Default agent
+  sandboxes often allow only the last two, so keep working (without a cache, say) when
+  an XDG write fails, and let an env var move those directories.
 - Do not require writes to `$HOME` at startup.
 - Honor proxy env vars.
 - No network call unless the command needs one. Offer `--offline` where sensible.

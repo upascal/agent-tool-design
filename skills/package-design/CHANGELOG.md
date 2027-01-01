@@ -2,6 +2,18 @@
 
 Versioning rules are in the repo [README](../../README.md#versioning). Each version is a GitHub release tagged `package-design/vX.Y.Z`.
 
+## 0.3.0 — 2027-01-01
+
+Findings: [research/2027-Q1.md](../../research/2027-Q1.md).
+
+Stays `0.x` because 12 claims are judgment without an adequate source.
+
+- Fixed: `partial` in `py.typed` is only for incomplete stub-only packages (§3); `llms.txt` is fetched mostly by crawlers, not coding agents (§5); the CLI-first advice is Claude Code's, not every host's (§0).
+- Changed: npm 12, pnpm and Yarn all block dependency install scripts by default; pnpm and Yarn hold back releases less than a day old (§7).
+- Changed: npm staged publishing is the default for new trusted publishers and needs npm ≥ 11.15; npm targets 28 February 2027 to end direct publishing with tokens that bypass 2FA (§9).
+- Changed: Node.js 22 support ends 30 April 2027 (§6).
+- Added: one typed options object in JS/TS (§1); ship compiled JS with a Node `module` setting (§8).
+
 ## 0.2.0 — 2026-12-04
 
 First source check (findings in [research/2026-Q4.md](../../research/2026-Q4.md)). Stays `0.x` because about 20 claims are sound practice without a primary source yet.

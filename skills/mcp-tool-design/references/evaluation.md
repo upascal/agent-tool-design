@@ -14,8 +14,7 @@ they say nothing about whether a model picks the right tool.
 - **Write realistic multi-step tasks with checkable answers** - "find every
   alert affecting the three counties in this list" - not one-call smoke tests.
 - **Run two or three models, including a small one.** Weaker models expose
-  surface problems that strong ones paper over, and tool-count effects show up
-  there first.
+  surface problems that strong ones paper over.
 - **Run at least two hosts.** They differ in tool search, deferred loading,
   description truncation, and whether the model sees text or structured content.
 - **Run each task several times**; results vary.

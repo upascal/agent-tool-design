@@ -2,6 +2,20 @@
 
 Versioning rules are in the repo [README](../../README.md#versioning). Each version is a GitHub release tagged `mcp-tool-design/vX.Y.Z`. Versions 1.0.0 and 1.1.0 also carry the older repo-wide tags `v1.0.0` and `v1.1.0`.
 
+## 2.1.0 — 2027-01-01
+
+Findings: [research/2027-Q1.md](../../research/2027-Q1.md).
+
+- Changed: 10–15 tools per server is a design budget, not a measured limit. The study behind "safe for every model" withdrew that analysis.
+- Fixed: the official registry does not screen packages for malware.
+- Fixed: `default_transaction_read_only` guards against accidents only; grants are the control.
+- Changed: the consolidation example no longer mixes reads and writes, and reads and writes go in separate tools.
+- Changed: TS2589 is usually a duplicate `zod`; check that before simplifying schemas.
+- Added: the SDK checks token audience only when `expectedResource` is set; `scopeChallenge` for per-tool step-up; the v1 support window.
+- Changed: Claude Code limits refreshed (January 2027); code-writing hosts described as often opt-in.
+- Changed: text `content` must never be empty, and the skill says where its compact-text advice departs from the spec. Prefer TSV for tables; the unsourced CSV figure is gone.
+- Changed: watch list refreshed; the "structured failure classes" row is removed because no proposal was found.
+
 ## 2.0.0 — 2026-12-04
 
 Restructure: `SKILL.md` is now a short core (decision table, workflow, 20 rules in four tiers, checklist, anti-patterns) and the detail lives in `references/`. All 1.1.0 advice is kept unless listed under "Changed".
