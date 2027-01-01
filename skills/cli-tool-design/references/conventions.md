@@ -58,10 +58,12 @@ they are self-describing. Short forms are a convenience for people at a keyboard
 - Short flags are groupable: `-abc` equals `-a -b -c`.
 - `--flag value` and `--flag=value` both work.
 - `--` ends option parsing, so a value beginning with `-` cannot become a flag.
-- Flags and subcommands are order-independent where possible.
+- Flags and subcommands are order-independent where possible (a GNU extension; strict
+  POSIX puts options before operands).
 
 Use a parsing library (Cobra, clap, Click, Typer, oclif, argparse). It also
-supplies "did you mean" suggestions and help generation.
+generates help, and most suggest close matches. Check what yours covers: argparse
+suggests subcommands and choices (3.14+), but not mistyped flags.
 
 **Booleans** are bare flags (`--force`), with a `--no-` form where the default is
 on (`--no-color`). Avoid `--flag=true`.
@@ -129,8 +131,12 @@ Follow the XDG Base Directory spec. Do not scatter dotfiles in `$HOME`.
 | Cache | `$XDG_CACHE_HOME` | `~/.cache/mytool/` |
 | State, logs | `$XDG_STATE_HOME` | `~/.local/state/mytool/` |
 
-A tool that writes only to these, the working directory, and temp is easy to
-sandbox. A tool that must write to `$HOME` at startup is not.
+Treat an empty variable as unset. On Windows use `%APPDATA%` / `%LOCALAPPDATA%`. On
+macOS, CLIs split between `~/.config` (`gh` does this) and `~/Library`; pick one,
+document it, and honor the XDG variables if they are set.
+
+Default agent sandboxes may block even these directories, so a failed write here
+should not be fatal. A tool that must write to `$HOME` at startup will break.
 
 ## Sources
 

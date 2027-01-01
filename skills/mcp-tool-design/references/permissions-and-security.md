@@ -111,7 +111,8 @@ For a Postgres-backed query tool, the role the server connects as should:
 - not be a member of `pg_read_server_files`, `pg_write_server_files`, or
   `pg_execute_server_program`
 - have no access to `dblink`, foreign data wrappers, or untrusted languages
-- run with `default_transaction_read_only = on`
+- run with `default_transaction_read_only = on`, as a guard against accidents only:
+  any session can switch it off, so the grants above are the real control
 - have a `statement_timeout` and a row limit
 
 Test these grants in CI: connect as the role and assert that a write, a file
@@ -166,8 +167,9 @@ the calling agent may be compromised; your grants are the backstop.
 
 ## Supply chain
 
-- The official registry verifies who owns a namespace and screens for known
-  malware. It does not review code. Presence there is not a safety claim.
+- The official registry verifies who owns a namespace. It leaves security scanning
+  to package registries and downstream aggregators, and takes down malicious
+  servers by hand. Presence there is not a safety claim.
 - Publish under a namespace you control and tell users to pin a version or digest.
 - Review dependencies and any servers yours wraps before shipping.
 

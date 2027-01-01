@@ -112,13 +112,12 @@ Things that could change this guidance. Check at each review.
 | Item | Why it matters |
 |---|---|
 | Next spec release, planned for 2027-03-30 (releases now follow a roughly six-month cadence) | Baseline for everything here |
-| Progressive disclosure "groups" proposal | Would give large servers a standard way to list tools in groups |
+| Progressive disclosure (working group still exploring; a grouping convention is only proposed) | Would give large servers a standard way to reveal tools in stages |
 | Tool result shape (text vs structured content) | May redefine the both-fields rule in `output-and-errors.md` |
 | Tasks moving from an extension into the core | Would make long-running work a baseline feature |
-| Structured failure classes for tool errors | Would standardize retryable vs permanent |
-| Actionable denials in auth | Servers explain why a request was refused and how to fix it |
-| Events extension | Push triggers such as "new record posted" |
-| File uploads | Receive large inputs without routing them through context |
+| Structured authorization denials (SEP-2643) | Servers explain why a request was refused and how to fix it |
+| Events extension (official, in beta) leaving beta | Push triggers such as "new record posted" |
+| File transfer extension (experimental, already used by Claude) becoming stable | Move large files without routing them through context |
 | OWASP MCP Top 10 leaving beta | A citable security baseline |
 
 ## Sources

@@ -2,8 +2,8 @@
 name: mcp-tool-design
 description: Design guidance for building MCP servers that agents use well - choosing and consolidating tools, names, descriptions and schemas, typed and bounded output, recoverable errors, annotations, per-role tool lists, auth and security, stateless handles and long-running tasks, server instructions, and evaluation. Use whenever building, reviewing, or refactoring an MCP server or its tools, even if the request is just "add a tool" or "wrap this API for Claude". Also use when deciding whether something should be an MCP server, a CLI, or a skill.
 metadata:
-  version: 2.0.0
-  last_reviewed: 2026-12-04
+  version: 2.1.0
+  last_reviewed: 2027-01-01
 ---
 
 # MCP tool design

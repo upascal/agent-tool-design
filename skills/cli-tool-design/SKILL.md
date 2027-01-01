@@ -2,8 +2,8 @@
 name: cli-tool-design
 description: Design guidance for building command-line tools that work well for both humans and LLM agents. Use whenever creating, reviewing, or refactoring a CLI - designing commands and flags, output formats, exit codes, help text, error messages, --json modes, config handling, or making an existing CLI agent-friendly - even if the request is just "write a script with some flags" or "add a subcommand". Also use when deciding whether something should be a CLI, an MCP server, or a skill.
 metadata:
-  version: 0.2.0
-  last_reviewed: 2026-12-04
+  version: 0.3.0
+  last_reviewed: 2027-01-01
 ---
 
 # CLI tool design

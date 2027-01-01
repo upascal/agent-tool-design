@@ -19,6 +19,10 @@ tool code.
 On HTTP, build the server per request or per user. Do not keep one shared server
 or transport object for all callers (see `permissions-and-security.md`).
 
+Two auth settings to know: the SDK compares a token's audience only if you set
+`expectedResource`, and a tool's `scopeChallenge` (for example
+`requireScopes("notes:write")`) sends the 403 `insufficient_scope` response for you.
+
 ## A complete tool
 
 Use `server.registerTool` with `inputSchema` as a `z.object(...)`. Passing a raw
@@ -111,13 +115,15 @@ function fail(error: string, next_step: string, extra: Record<string, unknown> =
 Still on `@modelcontextprotocol/sdk`? Import `McpServer` from
 `@modelcontextprotocol/sdk/server/mcp.js`. Recent v1 releases also accept
 `z.object(...)` schemas, so everything here applies. Use `registerTool`, not the
-deprecated `server.tool` (removed in v2).
+deprecated `server.tool` (removed in v2). Fixes for v1 are promised only until at
+least late January 2027, so plan the move to v2.
 
 ## zod and TS2589
 
-Complex zod shapes passed to `registerTool()` can exceed TypeScript's
-type-instantiation depth ("Type instantiation is excessively deep and possibly
-infinite"). Avoid it:
+TS2589 ("Type instantiation is excessively deep and possibly infinite") at a
+`registerTool()` call usually means two copies of `zod` are installed. Run
+`npm ls zod` and align on one zod 4 version, with `overrides` if a dependency pins
+another. If only one copy is installed, simplify the types:
 
 - Keep shapes **shallow** - objects of primitives, or arrays of small objects.
   Push complexity into the handler.
